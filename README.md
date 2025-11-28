@@ -1,19 +1,8 @@
+<h1 align="center">React 18 Safe Fork of Medusa’s Next.js Starter</h1>
+
 <p align="center">
-  <a href="https://www.medusajs.com">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://user-images.githubusercontent.com/59018053/229103275-b5e482bb-4601-46e6-8142-244f531cebdb.svg">
-    <source media="(prefers-color-scheme: light)" srcset="https://user-images.githubusercontent.com/59018053/229103726-e5b529a3-9b3f-4970-8a1f-c6af37f087bf.svg">
-    <img alt="Medusa logo" src="https://user-images.githubusercontent.com/59018053/229103726-e5b529a3-9b3f-4970-8a1f-c6af37f087bf.svg">
-    </picture>
-  </a>
+This is an <strong>unofficial compatibility fork</strong> of the official Medusa Next.js storefront, adapted to run fully on <strong>React 18</strong>.
 </p>
-
-<h1 align="center">
-  Medusa Next.js Starter Template
-</h1>
-
-<p align="center">
-Combine Medusa's modules for your commerce backend with the newest Next.js 15 features for a performant storefront.</p>
 
 <p align="center">
   <a href="https://github.com/medusajs/medusa/blob/master/CONTRIBUTING.md">
@@ -27,16 +16,31 @@ Combine Medusa's modules for your commerce backend with the newest Next.js 15 fe
   </a>
 </p>
 
-### Prerequisites
+## About This Fork
 
-To use the [Next.js Starter Template](https://medusajs.com/nextjs-commerce/), you should have a Medusa server running locally on port 9000.
-For a quick setup, run:
+This repository is a React 18–safe version of the official  
+[`medusajs/nextjs-starter-medusa`](https://github.com/medusajs/nextjs-starter-medusa).
 
-```shell
-npx create-medusa-app@latest
-```
+The upstream starter currently depends on React 19 RC features (`useActionState`)
+and Algolia InstantSearch, which break builds for users who must stay on stable React 18.
 
-Check out [create-medusa-app docs](https://docs.medusajs.com/learn/installation) for more details and troubleshooting.
+This fork provides:
+
+- Stable **React 18.2** + ReactDOM 18.2
+- Removal of React 19 `useActionState`
+- Migration to `useState` + `useTransition`
+- Removal of Algolia + `react-instantsearch-hooks-web`
+- Clean TypeScript toolchain
+- Verified working build (`yarn build`) and server boot (`yarn start`)
+
+Useful for:
+
+- Production storefronts requiring React 18 stability  
+- Teams migrating incrementally toward React 19  
+- Anyone blocked by RC-only hooks or Algolia peer dependencies
+
+
+
 
 # Overview
 
