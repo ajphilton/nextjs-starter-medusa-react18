@@ -55,3 +55,8 @@ dump.rdb
 /blob-report/
 /playwright/.cache/
 /playwright/.auth
+
+# local build helpers
+run.sh
+rebuild-bottega-storefront.sh
+bottega-nohup.out

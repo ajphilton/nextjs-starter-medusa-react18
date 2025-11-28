@@ -1,20 +1,33 @@
 "use client"
 
-import { useActionState } from "react"
+import { useEffect, useState, useTransition } from "react"
+
 import { createTransferRequest } from "@lib/data/orders"
 import { Text, Heading, Input, Button, IconButton, Toaster } from "@medusajs/ui"
 import { SubmitButton } from "@modules/checkout/components/submit-button"
 import { CheckCircleMiniSolid, XCircleSolid } from "@medusajs/icons"
-import { useEffect, useState } from "react"
 
 export default function TransferRequestForm() {
   const [showSuccess, setShowSuccess] = useState(false)
 
-  const [state, formAction] = useActionState(createTransferRequest, {
+  const [state, setState] = useState({
     success: false,
-    error: null,
+    error: null as string | null,
     order: null,
   })
+  const [, startTransition] = useTransition()
+
+  const formAction = (formData: FormData) => {
+    startTransition(() => {
+      createTransferRequest(state, formData)
+        .then((nextState) => {
+          setState(nextState)
+        })
+        .catch((error) => {
+          setState({ success: false, error: error?.toString?.() ?? "Something went wrong", order: null })
+        })
+    })
+  }
 
   useEffect(() => {
     if (state.success && state.order) {

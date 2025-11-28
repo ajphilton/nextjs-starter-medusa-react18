@@ -2,7 +2,7 @@
 
 import { Plus } from "@medusajs/icons"
 import { Button, Heading } from "@medusajs/ui"
-import { useEffect, useState, useActionState } from "react"
+import { useEffect, useState, useTransition } from "react"
 
 import useToggleState from "@lib/hooks/use-toggle-state"
 import CountrySelect from "@modules/checkout/components/country-select"
@@ -22,11 +22,28 @@ const AddAddress = ({
   const [successState, setSuccessState] = useState(false)
   const { state, open, close: closeModal } = useToggleState(false)
 
-  const [formState, formAction] = useActionState(addCustomerAddress, {
+  const [formState, setFormState] = useState(() => ({
     isDefaultShipping: addresses.length === 0,
     success: false,
-    error: null,
-  })
+    error: null as string | null,
+  }))
+  const [, startTransition] = useTransition()
+
+  const formAction = (formData: FormData) => {
+    startTransition(() => {
+      addCustomerAddress(formState, formData)
+        .then((nextState) => {
+          setFormState((prev) => ({ ...prev, ...nextState }))
+        })
+        .catch((error) => {
+          setFormState((prev) => ({
+            ...prev,
+            success: false,
+            error: error?.toString?.() ?? "Something went wrong",
+          }))
+        })
+    })
+  }
 
   const close = () => {
     setSuccessState(false)

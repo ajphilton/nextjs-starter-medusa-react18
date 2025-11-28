@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useEffect, useState, useActionState } from "react"
+import React, { useEffect, useState, useTransition } from "react"
 import { PencilSquare as Edit, Trash } from "@medusajs/icons"
 import { Button, Heading, Text, clx } from "@medusajs/ui"
 
@@ -31,11 +31,28 @@ const EditAddress: React.FC<EditAddressProps> = ({
   const [successState, setSuccessState] = useState(false)
   const { state, open, close: closeModal } = useToggleState(false)
 
-  const [formState, formAction] = useActionState(updateCustomerAddress, {
+  const [formState, setFormState] = useState(() => ({
     success: false,
-    error: null,
+    error: null as string | null,
     addressId: address.id,
-  })
+  }))
+  const [, startTransition] = useTransition()
+
+  const formAction = (formData: FormData) => {
+    startTransition(() => {
+      updateCustomerAddress(formState, formData)
+        .then((nextState) => {
+          setFormState((prev) => ({ ...prev, ...nextState }))
+        })
+        .catch((error) => {
+          setFormState((prev) => ({
+            ...prev,
+            success: false,
+            error: error?.toString?.() ?? "Something went wrong",
+          }))
+        })
+    })
+  }
 
   const close = () => {
     setSuccessState(false)

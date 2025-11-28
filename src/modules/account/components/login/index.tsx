@@ -1,16 +1,32 @@
+"use client"
+
+import { useState, useTransition } from "react"
+
 import { login } from "@lib/data/customer"
 import { LOGIN_VIEW } from "@modules/account/templates/login-template"
 import ErrorMessage from "@modules/checkout/components/error-message"
 import { SubmitButton } from "@modules/checkout/components/submit-button"
 import Input from "@modules/common/components/input"
-import { useActionState } from "react"
 
 type Props = {
   setCurrentView: (view: LOGIN_VIEW) => void
 }
 
 const Login = ({ setCurrentView }: Props) => {
-  const [message, formAction] = useActionState(login, null)
+  const [message, setMessage] = useState<string | null>(null)
+  const [, startTransition] = useTransition()
+
+  const formAction = (formData: FormData) => {
+    startTransition(() => {
+      login(message, formData)
+        .then((nextMessage) => {
+          setMessage(nextMessage ?? null)
+        })
+        .catch((error) => {
+          setMessage(error?.toString?.() ?? "Something went wrong")
+        })
+    })
+  }
 
   return (
     <div

@@ -1,6 +1,6 @@
 "use client"
 
-import { useActionState } from "react"
+import { useState, useTransition } from "react"
 import Input from "@modules/common/components/input"
 import { LOGIN_VIEW } from "@modules/account/templates/login-template"
 import ErrorMessage from "@modules/checkout/components/error-message"
@@ -13,7 +13,24 @@ type Props = {
 }
 
 const Register = ({ setCurrentView }: Props) => {
-  const [message, formAction] = useActionState(signup, null)
+  const [message, setMessage] = useState<string | null>(null)
+  const [, startTransition] = useTransition()
+
+  const formAction = (formData: FormData) => {
+    startTransition(() => {
+      signup(message, formData)
+        .then((result) => {
+          if (typeof result === "string") {
+            setMessage(result)
+          } else {
+            setMessage(null)
+          }
+        })
+        .catch((error) => {
+          setMessage(error?.toString?.() ?? "Something went wrong")
+        })
+    })
+  }
 
   return (
     <div

@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useEffect, useMemo, useActionState } from "react"
+import React, { useEffect, useMemo, useTransition } from "react"
 
 import Input from "@modules/common/components/input"
 import NativeSelect from "@modules/common/components/native-select"
@@ -48,18 +48,35 @@ const ProfileBillingAddress: React.FC<MyInformationProps> = ({
     initialState.addressId = billingAddress.id
   }
 
-  const [state, formAction] = useActionState(
-    billingAddress ? updateCustomerAddress : addCustomerAddress,
+  const [formState, setFormState] = React.useState<Record<string, any>>(
     initialState
   )
+  const [, startTransition] = useTransition()
+
+  const formAction = (formData: FormData) => {
+    const action = billingAddress ? updateCustomerAddress : addCustomerAddress
+    startTransition(() => {
+      action(formState, formData)
+        .then((nextState) => {
+          setFormState((prev) => ({ ...prev, ...nextState }))
+        })
+        .catch((error) => {
+          setFormState((prev) => ({
+            ...prev,
+            success: false,
+            error: error?.toString?.() ?? "Something went wrong",
+          }))
+        })
+    })
+  }
 
   const clearState = () => {
     setSuccessState(false)
   }
 
   useEffect(() => {
-    setSuccessState(state.success)
-  }, [state])
+    setSuccessState(formState.success)
+  }, [formState])
 
   const currentInfo = useMemo(() => {
     if (!billingAddress) {
@@ -96,7 +113,7 @@ const ProfileBillingAddress: React.FC<MyInformationProps> = ({
         label="Billing address"
         currentInfo={currentInfo}
         isSuccess={successState}
-        isError={!!state.error}
+        isError={!!formState.error}
         clearState={clearState}
         data-testid="account-billing-address-editor"
       >

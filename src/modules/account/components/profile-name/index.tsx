@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useEffect, useActionState } from "react";
+import React, { useEffect, useTransition } from "react";
 
 import Input from "@modules/common/components/input"
 
@@ -32,18 +32,36 @@ const ProfileName: React.FC<MyInformationProps> = ({ customer }) => {
     }
   }
 
-  const [state, formAction] = useActionState(updateCustomerName, {
-    error: false,
-    success: false,
-  })
+  const [formState, setFormState] = React.useState<{ success: boolean; error: string | null }>(
+    {
+      error: null,
+      success: false,
+    }
+  )
+  const [, startTransition] = useTransition()
+
+  const formAction = (formData: FormData) => {
+    startTransition(() => {
+      updateCustomerName(formState, formData)
+        .then((nextState) => {
+          setFormState(nextState)
+        })
+        .catch((error) => {
+          setFormState({
+            success: false,
+            error: error?.toString?.() ?? "Something went wrong",
+          })
+        })
+    })
+  }
 
   const clearState = () => {
     setSuccessState(false)
   }
 
   useEffect(() => {
-    setSuccessState(state.success)
-  }, [state])
+    setSuccessState(formState.success)
+  }, [formState])
 
   return (
     <form action={formAction} className="w-full overflow-visible">
@@ -51,7 +69,7 @@ const ProfileName: React.FC<MyInformationProps> = ({ customer }) => {
         label="Name"
         currentInfo={`${customer.first_name} ${customer.last_name}`}
         isSuccess={successState}
-        isError={!!state?.error}
+        isError={!!formState?.error}
         clearState={clearState}
         data-testid="account-name-editor"
       >
